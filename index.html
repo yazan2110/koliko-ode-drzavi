@@ -151,14 +151,23 @@ const din = v => n(v) + ' din';
 const dec = v => v.toLocaleString('sr-RS', { maximumFractionDigits: 1 });
 const num = el => Number(el.value.replace(/\D/g, '')) || 0;
 
-function fitInput(el){ el.style.width = (Math.max(el.value.length, 1) + .3) + 'ch'; }
+function fitInput(el){
+  const m = document.createElement('span');
+  m.style.cssText = 'position:absolute;visibility:hidden;white-space:pre';
+  m.textContent = el.value || '0';
+  el.parentNode.appendChild(m);
+  const w = m.getBoundingClientRect().width;
+  m.remove();
+  if (w) el.style.width = (w + 10) + 'px';
+}
 function fitSelect(sel){
   const m = document.createElement('span');
   m.style.cssText = 'position:absolute;visibility:hidden;white-space:pre';
   m.textContent = sel.options[sel.selectedIndex].text;
   sel.parentNode.appendChild(m);
-  sel.style.width = (m.getBoundingClientRect().width + 26) + 'px';
+  const w = m.getBoundingClientRect().width;
   m.remove();
+  if (w) sel.style.width = (w + 40) + 'px';
 }
 function bindMoney(el, fn, fit = true){
   el.addEventListener('input', () => {
@@ -191,7 +200,7 @@ function plata(){
   const drzava = r.b2 - r.neto, udeo = drzava / r.b2;
 
   $('pAnswer').innerHTML = `Tvoj posao ukupno košta <b>${din(r.b2)}</b> mesečno. Ti dobiješ <b>${din(r.neto)}</b>, a državi ide <b>${din(drzava)}</b>, odnosno ${Math.round(udeo*100)}%.`;
-  $('pDays').textContent = `Od ${Z.dani} radnih dana u mesecu, ${dec(udeo*Z.dani)} radiš za državu. Godišnje je to ${din(drzava*12)}.`;
+  $('pDays').textContent = `Od ${Z.dani} radnog dana u mesecu, ${dec(udeo*Z.dani)} radiš za državu. Godišnje je to ${din(drzava*12)}.`;
 
   const delovi = [
     { c: 'neto',  l: 'Tebi na račun', w: 'Tvoja plata', v: r.neto },
@@ -251,6 +260,7 @@ function pokazi(t){
   ['plata', 'frilenser'].forEach(id => $(id).hidden = id !== t);
   history.replaceState(null, '', t === 'plata' ? location.pathname : '#frilenser');
   document.querySelectorAll('.ask select').forEach(fitSelect);
+  document.querySelectorAll('.ask input').forEach(fitInput);
 }
 document.querySelector('.tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) pokazi(b.dataset.t); });
 
@@ -264,7 +274,7 @@ $('fKurs').addEventListener('input', frilenser);
 
 pokazi(location.hash === '#frilenser' ? 'frilenser' : 'plata');
 plata(); frilenser();
-document.fonts && document.fonts.ready.then(() => document.querySelectorAll('.ask select').forEach(fitSelect));
+document.fonts && document.fonts.ready.then(() => { document.querySelectorAll('.ask select').forEach(fitSelect); document.querySelectorAll('.ask input').forEach(fitInput); });
 </script>
 </body>
 </html>
