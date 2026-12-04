@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Koliko ode državi?</title>
+<meta name="description" content="Upiši platu i vidi gde ide svaki dinar: porez, penziono, zdravstveno. Kalkulator i za frilensere u Srbiji. Besplatno i otvorenog koda.">
+<meta property="og:title" content="Koliko ode državi?">
+<meta property="og:description" content="Upiši platu i vidi gde ide svaki dinar. Plata i frilenseri, Srbija 2026.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%2316203a'/><rect x='6' y='13' width='11' height='6' fill='%231f7a4d'/><rect x='18' y='13' width='8' height='6' fill='%23d4a017'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#16203a; --muted:#5d6782; --line:#e4e8f0; --soft:#f2f4f8; --bg:#ffffff;
+  --neto:#1f7a4d; --pio:#3d5ba9; --zdr:#c2477a; --porez:#d4a017; --nez:#8a6fb8;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 "Onest",system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+.wrap{max-width:680px;margin:0 auto;padding:28px 20px 72px}
+a{color:var(--pio)}
+:focus-visible{outline:3px solid var(--pio);outline-offset:3px;border-radius:4px}
+
+.top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:64px}
+.brand{font-weight:700;color:var(--ink);text-decoration:none;letter-spacing:-.01em}
+.tabs button{font:inherit;background:none;border:0;border-bottom:2px solid transparent;color:var(--muted);padding:4px 0;margin-left:22px;cursor:pointer}
+.tabs button[aria-selected="true"]{color:var(--ink);border-color:var(--ink);font-weight:600}
+
+.ask{font-size:clamp(1.65rem,5vw,2.45rem);line-height:1.32;font-weight:500;letter-spacing:-.015em;margin:0 0 30px}
+.ask input,.ask select{font:inherit;letter-spacing:inherit;color:var(--pio);background:none;border:0;border-bottom:2px dashed currentColor;border-radius:0;padding:0 2px;margin:0;-webkit-appearance:none;appearance:none}
+.ask select{cursor:pointer;padding-right:.9em;background:no-repeat right .1em center/.5em url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'><path d='M0 0h10L5 6z' fill='%233d5ba9'/></svg>")}
+.ask input{min-width:2ch}
+
+.answer{font-size:1.15rem;line-height:1.6;margin:0 0 6px;max-width:34em}
+.answer b{font-weight:650}
+.sub{color:var(--muted);margin:0}
+
+.bar{display:flex;gap:2px;height:46px;border-radius:6px;overflow:hidden;margin:30px 0 8px;background:var(--soft)}
+.bar span{display:block;min-width:0;transition:flex-basis .35s ease}
+
+.legend{list-style:none;margin:0;padding:0}
+.legend li{display:grid;grid-template-columns:12px 1fr auto;gap:2px 14px;align-items:baseline;padding:13px 0;border-bottom:1px solid var(--line)}
+.legend i{width:12px;height:12px;border-radius:3px;align-self:center}
+.legend small{grid-column:2;color:var(--muted);font-size:.88rem}
+.legend strong{font-weight:600}
+
+.opt{display:flex;gap:10px;align-items:center;color:var(--muted);margin:-12px 0 30px;cursor:pointer}
+.opt input{width:18px;height:18px;accent-color:var(--pio)}
+
+.rows{margin-top:28px}
+.row{padding:16px 0 16px 16px;border-left:3px solid transparent;border-bottom:1px solid var(--line)}
+.row.best{border-left-color:var(--neto)}
+.row-head{display:flex;justify-content:space-between;gap:16px;align-items:baseline}
+.row-name{font-weight:600}
+.row-name em{font-style:normal;font-weight:500;color:var(--neto);font-size:.88rem;margin-left:8px}
+.row-net{font-weight:650;white-space:nowrap}
+.row p{margin:2px 0 10px;color:var(--muted);font-size:.9rem}
+.meter{height:6px;background:var(--soft);border-radius:3px;overflow:hidden}
+.meter span{display:block;height:100%;background:var(--neto);transition:width .35s ease}
+
+details{margin-top:34px;border-top:1px solid var(--line);padding-top:18px}
+summary{cursor:pointer;font-weight:600;color:var(--pio)}
+details[open] summary{margin-bottom:14px}
+table{width:100%;border-collapse:collapse;font-size:.95rem}
+td{padding:8px 0;border-bottom:1px solid var(--line)}
+td+td{text-align:right;white-space:nowrap;padding-left:16px}
+tr.total td{font-weight:650}
+tr.minus td:first-child{padding-left:16px;color:var(--muted)}
+.field{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:10px 0;border-bottom:1px solid var(--line)}
+.field input{font:inherit;width:9em;text-align:right;padding:8px 10px;border:1px solid var(--line);border-radius:6px;color:var(--ink)}
+.fine{color:var(--muted);font-size:.9rem;line-height:1.6;margin:14px 0 0}
+
+footer{margin-top:72px;color:var(--muted);font-size:.9rem;line-height:1.6}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (max-width:480px){.top{margin-bottom:44px}.tabs button{margin-left:16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="./">Koliko ode državi?</a>
+    <nav class="tabs" role="tablist" aria-label="Izaberi kalkulator">
+      <button role="tab" aria-selected="true" aria-controls="plata" data-t="plata">Plata</button>
+      <button role="tab" aria-selected="false" aria-controls="frilenser" data-t="frilenser">Frilenser</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- PLATA -->
+    <section id="plata" role="tabpanel">
+      <p class="ask">
+        <select id="pTip" aria-label="Šta znači iznos">
+          <option value="neto">Na ruke dobijam</option>
+          <option value="b1">U ugovoru mi piše</option>
+          <option value="b2">Poslodavca koštam</option>
+        </select>
+        <input id="pIznos" inputmode="numeric" autocomplete="off" value="80.000" aria-label="Iznos u dinarima">
+        dinara mesečno.
+      </p>
+      <p class="answer" id="pAnswer"></p>
+      <p class="sub" id="pDays"></p>
+      <div class="bar" id="pBar" aria-hidden="true"></div>
+      <ul class="legend" id="pLegend"></ul>
+      <details>
+        <summary>Ceo obračun</summary>
+        <table id="pTable"></table>
+        <p class="fine">Porez je 10% na deo bruto plate iznad 34.221 din. Doprinosi se računaju na najmanje 51.297, a najviše 732.820 din mesečno. Topli obrok, regres i olakšice za posebne kategorije nisu uračunati.</p>
+      </details>
+    </section>
+
+    <!-- FRILENSER -->
+    <section id="frilenser" role="tabpanel" hidden>
+      <p class="ask">
+        Mesečno zarađujem
+        <input id="fIznos" inputmode="numeric" autocomplete="off" value="1.000" aria-label="Mesečni prihod">
+        <select id="fVal" aria-label="Valuta">
+          <option value="EUR">evra</option>
+          <option value="RSD">dinara</option>
+        </select>
+        od stranog klijenta.
+      </p>
+      <label class="opt"><input type="checkbox" id="fOsig"> Već imam zdravstveno, preko posla, škole ili roditelja</label>
+      <p class="answer" id="fAnswer"></p>
+      <div class="rows" id="fRows"></div>
+      <details>
+        <summary>Paušal, kurs i kako se računa</summary>
+        <div class="field"><label for="fPausal">Mesečni iznos sa tvog rešenja za paušal</label><input id="fPausal" inputmode="numeric" placeholder="npr. 38.000"></div>
+        <div class="field"><label for="fKurs">Kurs evra u dinarima</label><input id="fKurs" inputmode="decimal" value="117,2"></div>
+        <p class="fine">Model A: od kvartala se odbije 110.647 din, na ostatak porez 20%, penziono 24% i zdravstveno 10,3%. Model B: odbije se 66.733 din i još 34% prihoda, porez je 10%, a penziono se plaća na najmanje 153.891 din. Zdravstveno se u oba modela plaća na najmanje 67.989 din, osim ako si već osiguran. Model se bira za svaki kvartal posebno, ovde je sve preračunato na mesec. Kod ugovora o delu priznaje se 20% troškova, a ostatak se oporezuje kao kod Modela A, bez odbitka.</p>
+      </details>
+    </section>
+  </main>
+
+  <footer>
+    Stope važe za 2026. godinu. Ovo nije poreski savet, pa pre prijave proveri na <a href="https://www.purs.gov.rs" rel="noopener">purs.gov.rs</a>.
+    Kod je otvoren na <a href="https://github.com/yazan2110/koliko-ode-drzavi" rel="noopener">GitHubu</a>, a ispravke su dobrodošle.
+  </footer>
+</div>
+
+<script>
+// Stope za 2026. Za novu godinu menja se samo ovaj deo.
+const Z = { neoporezivo: 34221, porez: .10, pioZ: .14, zdrZ: .0515, nezZ: .0075, pioP: .10, zdrP: .0515, minOs: 51297, maxOs: 732820, dani: 21 };
+const P = { normA: 110647, normB: 66733, normBpct: .34, pioMinB: 153891, zdrMin: 67989, porezA: .20, porezB: .10, pio: .24, zdr: .103, uodNorm: .20, uodPorez: .20 };
+
+const $ = id => document.getElementById(id);
+const n = v => Math.round(v).toLocaleString('sr-RS');
+const din = v => n(v) + ' din';
+const dec = v => v.toLocaleString('sr-RS', { maximumFractionDigits: 1 });
+const num = el => Number(el.value.replace(/\D/g, '')) || 0;
+
+function fitInput(el){ el.style.width = (Math.max(el.value.length, 1) + .3) + 'ch'; }
+function fitSelect(sel){
+  const m = document.createElement('span');
+  m.style.cssText = 'position:absolute;visibility:hidden;white-space:pre';
+  m.textContent = sel.options[sel.selectedIndex].text;
+  sel.parentNode.appendChild(m);
+  sel.style.width = (m.getBoundingClientRect().width + 26) + 'px';
+  m.remove();
+}
+function bindMoney(el, fn, fit = true){
+  el.addEventListener('input', () => {
+    const d = el.value.replace(/\D/g, '').slice(0, 10);
+    el.value = d ? Number(d).toLocaleString('sr-RS') : '';
+    if (fit) fitInput(el);
+    fn();
+  });
+  if (fit) fitInput(el);
+}
+
+/* ---------- Plata ---------- */
+function izBruto(b){
+  const os = Math.min(Math.max(b, Z.minOs), Z.maxOs);
+  const r = { b1: b, pioZ: os*Z.pioZ, zdrZ: os*Z.zdrZ, nezZ: os*Z.nezZ, porez: Z.porez*Math.max(0, b - Z.neoporezivo), pioP: os*Z.pioP, zdrP: os*Z.zdrP };
+  r.neto = b - r.pioZ - r.zdrZ - r.nezZ - r.porez;
+  r.b2 = b + r.pioP + r.zdrP;
+  return r;
+}
+function nadjiBruto(cilj, polje){
+  let lo = 0, hi = 5e7;
+  for (let i = 0; i < 90; i++){ const m = (lo + hi) / 2; izBruto(m)[polje] < cilj ? lo = m : hi = m; }
+  return (lo + hi) / 2;
+}
+
+function plata(){
+  const x = num($('pIznos')), tip = $('pTip').value;
+  if (!x){ $('pAnswer').textContent = 'Upiši iznos plate.'; $('pDays').textContent = ''; $('pBar').innerHTML = $('pLegend').innerHTML = $('pTable').innerHTML = ''; return; }
+  const r = izBruto(tip === 'b1' ? x : nadjiBruto(x, tip === 'neto' ? 'neto' : 'b2'));
+  const drzava = r.b2 - r.neto, udeo = drzava / r.b2;
+
+  $('pAnswer').innerHTML = `Tvoj posao ukupno košta <b>${din(r.b2)}</b> mesečno. Ti dobiješ <b>${din(r.neto)}</b>, a državi ide <b>${din(drzava)}</b>, odnosno ${Math.round(udeo*100)}%.`;
+  $('pDays').textContent = `Od ${Z.dani} radnih dana u mesecu, ${dec(udeo*Z.dani)} radiš za državu. Godišnje je to ${din(drzava*12)}.`;
+
+  const delovi = [
+    { c: 'neto',  l: 'Tebi na račun', w: 'Tvoja plata', v: r.neto },
+    { c: 'pio',   l: 'Penziono', w: 'Fond PIO, za tvoju penziju', v: r.pioZ + r.pioP },
+    { c: 'zdr',   l: 'Zdravstveno', w: 'RFZO, za lečenje i bolovanje', v: r.zdrZ + r.zdrP },
+    { c: 'porez', l: 'Porez', w: 'Budžet države', v: r.porez },
+    { c: 'nez',   l: 'Nezaposlenost', w: 'NSZ, ako ostaneš bez posla', v: r.nezZ }
+  ];
+  $('pBar').innerHTML = delovi.map(d => `<span style="flex-basis:${Math.max(0, d.v)/r.b2*100}%;background:var(--${d.c})"></span>`).join('');
+  $('pLegend').innerHTML = delovi.map(d => `<li><i style="background:var(--${d.c})"></i><span>${d.l}</span><strong>${din(d.v)}</strong><small>${d.w}</small></li>`).join('');
+  $('pTable').innerHTML = `
+    <tr class="total"><td>Ukupan trošak poslodavca (bruto 2)</td><td>${din(r.b2)}</td></tr>
+    <tr class="minus"><td>Penziono na teret poslodavca, 10%</td><td>−${n(r.pioP)}</td></tr>
+    <tr class="minus"><td>Zdravstveno na teret poslodavca, 5,15%</td><td>−${n(r.zdrP)}</td></tr>
+    <tr class="total"><td>Plata iz ugovora (bruto 1)</td><td>${din(r.b1)}</td></tr>
+    <tr class="minus"><td>Penziono, 14%</td><td>−${n(r.pioZ)}</td></tr>
+    <tr class="minus"><td>Zdravstveno, 5,15%</td><td>−${n(r.zdrZ)}</td></tr>
+    <tr class="minus"><td>Nezaposlenost, 0,75%</td><td>−${n(r.nezZ)}</td></tr>
+    <tr class="minus"><td>Porez 10% na ${din(Math.max(0, r.b1 - Z.neoporezivo))}</td><td>−${n(r.porez)}</td></tr>
+    <tr class="total"><td>Na račun (neto)</td><td>${din(r.neto)}</td></tr>`;
+}
+
+/* ---------- Frilenser ---------- */
+function frilenser(){
+  const m = num($('fIznos'));
+  const kurs = parseFloat($('fKurs').value.replace(',', '.')) || 117.2;
+  const q = ($('fVal').value === 'EUR' ? m*kurs : m) * 3;
+  if (!q){ $('fAnswer').textContent = 'Upiši koliko zarađuješ mesečno.'; $('fRows').innerHTML = ''; return; }
+  const osig = $('fOsig').checked, pausal = num($('fPausal'));
+  const zdr = os => osig ? 0 : P.zdr * Math.max(os, P.zdrMin);
+
+  const a = Math.max(0, q - P.normA), b = Math.max(0, q - P.normB - P.normBpct*q), u = q*(1 - P.uodNorm);
+  const opcije = [
+    { ime: 'Model A', opis: 'Isplati se kad zarađuješ manje ili neredovno.', d: P.porezA*a + P.pio*a + zdr(a) },
+    { ime: 'Model B', opis: 'Isplati se kad zarađuješ više i redovno.', d: P.porezB*b + P.pio*Math.max(b, P.pioMinB) + zdr(b) },
+    { ime: 'Ugovor o delu', opis: 'Kad ti plaća domaća firma, bez registracije.', d: P.uodPorez*u + P.pio*u + (osig ? 0 : P.zdr*u) }
+  ];
+  if (pausal) opcije.push({ ime: 'Paušal', opis: 'Fiksan iznos sa tvog rešenja, bez obzira na zaradu.', d: 3*pausal });
+  opcije.forEach(o => o.neto = q - o.d);
+  const best = opcije.reduce((x, y) => y.neto > x.neto ? y : x);
+
+  $('fAnswer').innerHTML = `Najviše ti ostaje uz <b>${best.ime}</b>: <b>${din(best.neto/3)}</b> mesečno, a državi ide ${din(best.d/3)}.`;
+  $('fRows').innerHTML = opcije.map(o => `
+    <div class="row${o === best ? ' best' : ''}">
+      <div class="row-head">
+        <span class="row-name">${o.ime}${o === best ? '<em>najbolje za tebe</em>' : ''}</span>
+        <span class="row-net">${din(o.neto/3)}</span>
+      </div>
+      <p>${o.opis} Državi ${din(o.d/3)} mesečno, ${Math.round(o.d/q*100)}% zarade.</p>
+      <div class="meter"><span style="width:${Math.max(0, o.neto/q*100)}%"></span></div>
+    </div>`).join('');
+}
+
+/* ---------- Tabovi i pokretanje ---------- */
+function pokazi(t){
+  document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.t === t));
+  ['plata', 'frilenser'].forEach(id => $(id).hidden = id !== t);
+  history.replaceState(null, '', t === 'plata' ? location.pathname : '#frilenser');
+  document.querySelectorAll('.ask select').forEach(fitSelect);
+}
+document.querySelector('.tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) pokazi(b.dataset.t); });
+
+bindMoney($('pIznos'), plata);
+bindMoney($('fIznos'), frilenser);
+bindMoney($('fPausal'), frilenser, false);
+$('pTip').addEventListener('change', e => { fitSelect(e.target); plata(); });
+$('fVal').addEventListener('change', e => { fitSelect(e.target); frilenser(); });
+$('fOsig').addEventListener('change', frilenser);
+$('fKurs').addEventListener('input', frilenser);
+
+pokazi(location.hash === '#frilenser' ? 'frilenser' : 'plata');
+plata(); frilenser();
+document.fonts && document.fonts.ready.then(() => document.querySelectorAll('.ask select').forEach(fitSelect));
+</script>
+</body>
+</html>
